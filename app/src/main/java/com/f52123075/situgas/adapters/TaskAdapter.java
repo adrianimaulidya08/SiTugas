@@ -71,7 +71,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             tvDeadline = itemView.findViewById(R.id.tvTaskDeadline);
             tvStatus = itemView.findViewById(R.id.tvTaskStatus);
 
-            // Click listener
             cardView.setOnClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION && listener != null) {
@@ -79,7 +78,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
                 }
             });
 
-            // Long click listener
             cardView.setOnLongClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION && listener != null) {
@@ -93,7 +91,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         public void bind(Task task) {
             tvTitle.setText(task.getTitle());
 
-            // Description logic
             if (task.getDescription() != null && !task.getDescription().isEmpty()) {
                 tvDescription.setText(task.getDescription());
                 tvDescription.setVisibility(View.VISIBLE);
@@ -104,22 +101,19 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             // Deadline format
             tvDeadline.setText("Deadline: " + formatDeadline(task.getDeadline()));
 
-            // =======================================================
-            // PERBAIKAN: Logika Status Text & Color dipindah kesini
-            // =======================================================
             String statusText;
             int color;
 
             switch (task.getStatus()) {
-                case 1: // In Progress
+                case 1:
                     statusText = "In Progress";
                     color = Color.parseColor("#2196F3"); // Biru
                     break;
-                case 2: // Completed
+                case 2:
                     statusText = "Completed";
                     color = Color.parseColor("#4CAF50"); // Hijau
                     break;
-                default: // 0 or Pending
+                default:
                     statusText = "Pending";
                     color = Color.parseColor("#FF9800"); // Orange
                     break;
@@ -129,9 +123,8 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
             statusIndicator.setBackgroundColor(color);
             tvStatus.setTextColor(color);
 
-            // Highlight jika deadline sudah dekat
             if (isDeadlineNear(task.getDeadline()) && task.getStatus() != 2) {
-                // Hanya highlight jika belum selesai (status != 2)
+
                 cardView.setCardBackgroundColor(Color.parseColor("#FFF3E0")); // Light orange
             } else {
                 cardView.setCardBackgroundColor(Color.WHITE);
@@ -156,7 +149,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
                 if (deadlineDate != null) {
                     long diff = deadlineDate.getTime() - System.currentTimeMillis();
                     long daysDiff = diff / (1000 * 60 * 60 * 24);
-                    return daysDiff <= 2 && daysDiff >= -1; // 2 hari atau kurang
+                    return daysDiff <= 2 && daysDiff >= -1;
                 }
             } catch (ParseException e) {
                 e.printStackTrace();

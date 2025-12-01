@@ -32,19 +32,16 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 
 public class ProfileFragment extends Fragment {
-    // Views
     private ImageView ivProfilePhoto;
     private TextView tvUsername, tvEmail;
     private TextView tvTotalTasks, tvCompletedTasks, tvInProgressTasks, tvPendingTasks;
-    private View btnChangePhoto, btnLogout, btnEditProfile, btnAbout; // btnSettings DIHAPUS
+    private View btnChangePhoto, btnLogout, btnEditProfile, btnAbout;
 
-    // Firebase & Session
     private SessionManager sessionManager;
     private DatabaseReference userRef, tasksRef;
-    private StorageReference storageProfileRef; // Untuk Storage Gambar
+    private StorageReference storageProfileRef;
     private String currentUserId;
 
-    // Launcher untuk memilih foto dari galeri
     private ActivityResultLauncher<String> imagePickerLauncher;
 
     @Nullable
@@ -66,11 +63,10 @@ public class ProfileFragment extends Fragment {
         userRef = FirebaseDatabase.getInstance(dbUrl).getReference("users").child(currentUserId);
         tasksRef = FirebaseDatabase.getInstance(dbUrl).getReference("tasks").child(currentUserId);
 
-        // Setup Firebase Storage (Untuk Foto)
         storageProfileRef = FirebaseStorage.getInstance().getReference().child("Profile Pictures");
 
         initViews(view);
-        setupImagePicker(); // Siapkan logic pilih foto
+        setupImagePicker();
         setupListeners();
 
         loadUserData();
@@ -91,17 +87,16 @@ public class ProfileFragment extends Fragment {
 
         btnChangePhoto = view.findViewById(R.id.btnChangePhoto);
         btnLogout = view.findViewById(R.id.btnLogout);
-        btnEditProfile = view.findViewById(R.id.btnEditProfile); // Ini sekarang Edit Username
+        btnEditProfile = view.findViewById(R.id.btnEditProfile);
         btnAbout = view.findViewById(R.id.btnAbout);
     }
 
-    // Logic untuk menangani hasil pemilihan foto dari galeri
     private void setupImagePicker() {
         imagePickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
                     if (uri != null) {
-                        // Jika user memilih foto, langsung upload
+
                         uploadImageToFirebase(uri);
                     }
                 }
@@ -109,14 +104,10 @@ public class ProfileFragment extends Fragment {
     }
 
     private void setupListeners() {
-        // Edit Username
+
         btnEditProfile.setOnClickListener(v -> showEditNameDialog());
-
-        // Klik foto/tombol ganti foto -> Buka Galeri
         btnChangePhoto.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
-
         btnAbout.setOnClickListener(v -> showAboutDialog());
-
         btnLogout.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Logout")
@@ -127,7 +118,6 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    // --- FITUR 1: EDIT USERNAME ---
     private void showEditNameDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Ganti Username");
@@ -140,7 +130,6 @@ public class ProfileFragment extends Fragment {
         builder.setPositiveButton("Simpan", (dialog, which) -> {
             String newName = input.getText().toString().trim();
             if (!newName.isEmpty()) {
-                // Update ke Firebase Database
                 userRef.child("username").setValue(newName)
                         .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Username diperbarui", Toast.LENGTH_SHORT).show())
                         .addOnFailureListener(e -> Toast.makeText(getContext(), "Gagal update: " + e.getMessage(), Toast.LENGTH_SHORT).show());
@@ -151,27 +140,24 @@ public class ProfileFragment extends Fragment {
         builder.show();
     }
 
-    // --- FITUR 2: UPLOAD FOTO ---
     private void uploadImageToFirebase(Uri imageUri) {
         ProgressDialog progressDialog = new ProgressDialog(getContext());
         progressDialog.setTitle("Mengupload Foto...");
         progressDialog.show();
 
-        // Nama file di storage: users/[UserID].jpg
         StorageReference fileRef = storageProfileRef.child(currentUserId + ".jpg");
 
         fileRef.putFile(imageUri)
                 .addOnSuccessListener(taskSnapshot -> {
-                    // Jika sukses upload, ambil URL downloadnya
+
                     fileRef.getDownloadUrl().addOnSuccessListener(uri -> {
                         String downloadUrl = uri.toString();
 
-                        // Simpan URL ke Database User
                         userRef.child("photoPath").setValue(downloadUrl)
                                 .addOnSuccessListener(aVoid -> {
                                     progressDialog.dismiss();
                                     Toast.makeText(getContext(), "Foto Profil Diperbarui!", Toast.LENGTH_SHORT).show();
-                                    // Gambar akan otomatis berubah karena kita pasang listener di loadUserData
+
                                 });
                     });
                 })
@@ -191,13 +177,12 @@ public class ProfileFragment extends Fragment {
                         tvUsername.setText(user.getUsername());
                         tvEmail.setText(user.getEmail());
 
-                        // Load Foto menggunakan GLIDE
-                        // Cek apakah user punya foto (photoPath tidak null/kosong)
+
                         if (user.getPhotoPath() != null && !user.getPhotoPath().isEmpty()) {
                             if (getContext() != null) {
                                 Glide.with(requireContext())
                                         .load(user.getPhotoPath())
-                                        .placeholder(R.drawable.ic_profile_placeholder) // Gambar saat loading (pastikan ada)
+                                        .placeholder(R.drawable.ic_profile_placeholder)
                                         .into(ivProfilePhoto);
                             }
                         }

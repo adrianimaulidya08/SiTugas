@@ -17,7 +17,6 @@ public class AuthController {
     private SessionManager sessionManager;
     private Context context;
 
-    // Interface Callback untuk komunikasi dengan Activity
     public interface AuthCallback {
         void onSuccess(User user);
         void onError(String message);
@@ -26,16 +25,12 @@ public class AuthController {
     public AuthController(Context context) {
         this.context = context;
         this.sessionManager = new SessionManager(context);
-        // Referensi ke node "users"
         this.usersRef = FirebaseDatabase.getInstance("https://situgas-6ddee-default-rtdb.firebaseio.com/")
                 .getReference("users");
     }
 
-    // ==================================================================
-    // REGISTER USER
-    // ==================================================================
     public void register(String username, String email, String password, String confirmPassword, final AuthCallback callback) {
-        // 1. Validasi Input (Lokal)
+
         String usernameError = ValidationHelper.getUsernameError(username);
         if (usernameError != null) { callback.onError(usernameError); return; }
 
@@ -50,19 +45,17 @@ public class AuthController {
             return;
         }
 
-        // 2. Encode Email agar bisa jadi Key Firebase (Ganti . jadi _)
         String encodedEmail = email.replace(".", "_").replace("@", "_");
 
-        // 3. Cek apakah email sudah ada di Firebase?
         usersRef.child(encodedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
                     callback.onError("Email sudah terdaftar!");
                 } else {
-                    // 4. Simpan User Baru
+
                     User newUser = new User(username, email, password);
-                    newUser.setId(encodedEmail); // ID sekarang adalah encoded email (String)
+                    newUser.setId(encodedEmail);
 
                     usersRef.child(encodedEmail).setValue(newUser)
                             .addOnSuccessListener(aVoid -> callback.onSuccess(newUser))
@@ -77,29 +70,26 @@ public class AuthController {
         });
     }
 
-    // ==================================================================
-    // LOGIN USER
-    // ==================================================================
     public void login(String email, String password, final AuthCallback callback) {
-        // Validasi dasar
+
         if (email == null || email.isEmpty()) { callback.onError("Email wajib diisi"); return; }
         if (password == null || password.isEmpty()) { callback.onError("Password wajib diisi"); return; }
 
         String encodedEmail = email.replace(".", "_").replace("@", "_");
 
-        // Cek ke Database
+
         usersRef.child(encodedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    // Ambil data user
+
                     User user = snapshot.getValue(User.class);
 
                     if (user != null && user.getPassword() != null && user.getPassword().equals(password)) {
-                        // Login Sukses
-                        user.setId(encodedEmail); // Pastikan ID ter-set
 
-                        // Simpan sesi login
+                        user.setId(encodedEmail);
+
+
                         sessionManager.createLoginSession(encodedEmail);
 
                         callback.onSuccess(user);
@@ -118,12 +108,8 @@ public class AuthController {
         });
     }
 
-    // ==================================================================
-    // UTILS
-    // ==================================================================
-
     public void logout() {
-        sessionManager.logoutUser(); // Pastikan method ini ada di SessionManager
+        sessionManager.logoutUser();
     }
 
     public boolean isLoggedIn() {
@@ -135,7 +121,6 @@ public class AuthController {
         return sessionManager.getUserId();
     }
 
-    // Update Foto Profil (Menyimpan path/url string ke database)
     public void updateProfilePhoto(String photoPath, final AuthCallback callback) {
         String userId = getCurrentUserId();
         if (userId == null) {

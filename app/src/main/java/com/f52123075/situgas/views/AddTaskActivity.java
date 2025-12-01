@@ -39,15 +39,14 @@ public class AddTaskActivity extends AppCompatActivity {
     private TaskController taskController;
     private SessionManager sessionManager;
 
-    private String mode = "ADD"; // Default mode
-    private String taskId = null; // Untuk mode EDIT
+    private String mode = "ADD";
+    private String taskId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_task);
 
-        // Inisialisasi Controller & Session
         taskController = new TaskController(this);
         sessionManager = new SessionManager(this);
 
@@ -57,7 +56,7 @@ public class AddTaskActivity extends AppCompatActivity {
         setupToolbar();
         setupSpinner();
         setupListeners();
-        checkIntentData(); // Cek apakah ini Edit Mode?
+        checkIntentData();
     }
 
     private void initViews() {
@@ -89,7 +88,6 @@ public class AddTaskActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> handleSaveTask());
     }
 
-    // Cek apakah Activity dibuka untuk Edit atau Add
     private void checkIntentData() {
         if (getIntent().hasExtra("MODE")) {
             mode = getIntent().getStringExtra("MODE");
@@ -100,7 +98,6 @@ public class AddTaskActivity extends AppCompatActivity {
                 }
                 btnSave.setText("Update Tugas");
 
-                // Ambil data lama untuk ditampilkan di form
                 loadTaskData(taskId);
             }
         } else {
@@ -110,15 +107,12 @@ public class AddTaskActivity extends AppCompatActivity {
         }
     }
 
-    // Helper khusus untuk mengambil 1 data task buat ditampilkan di form edit
     private void loadTaskData(String id) {
         setLoading(true);
         String userId = sessionManager.getUserId();
 
         if (userId == null) return;
 
-        // Kita panggil manual Firebase di sini hanya untuk membaca 1 data spesifik
-        // (Atau bisa juga ditambahkan method getTaskById di Controller)
         DatabaseReference ref = FirebaseDatabase.getInstance("https://situgas-6ddee-default-rtdb.firebaseio.com/")
                 .getReference("tasks").child(userId).child(id);
 
@@ -156,26 +150,25 @@ public class AddTaskActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        // INTERFACE CALLBACK untuk menangani hasil dari TaskController
         TaskController.TaskDataStatus callback = new TaskController.TaskDataStatus() {
             @Override
             public void onDataInserted() {
                 setLoading(false);
                 Toast.makeText(AddTaskActivity.this, "Tugas berhasil ditambahkan", Toast.LENGTH_SHORT).show();
-                finish(); // Tutup activity dan kembali ke Home
+                finish();
             }
 
             @Override
             public void onDataUpdated() {
                 setLoading(false);
                 Toast.makeText(AddTaskActivity.this, "Tugas berhasil diperbarui", Toast.LENGTH_SHORT).show();
-                finish(); // Tutup activity dan kembali ke Home
+                finish();
             }
 
             @Override
-            public void onDataLoaded(List<Task> tasks) {} // Tidak dipakai di sini
+            public void onDataLoaded(List<Task> tasks) {}
             @Override
-            public void onDataDeleted() {} // Tidak dipakai di sini
+            public void onDataDeleted() {}
 
             @Override
             public void onError(String message) {
@@ -184,12 +177,11 @@ public class AddTaskActivity extends AppCompatActivity {
             }
         };
 
-        // PILIH LOGIKA: ADD atau UPDATE
         if ("EDIT".equals(mode) && taskId != null) {
-            // Update Data
+
             taskController.updateTask(taskId, title, description, deadline, status, callback);
         } else {
-            // Create Data Baru
+
             taskController.createTask(title, description, deadline, status, callback);
         }
     }

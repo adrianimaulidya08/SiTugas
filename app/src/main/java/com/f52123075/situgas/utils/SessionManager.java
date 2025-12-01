@@ -10,7 +10,7 @@ public class SessionManager {
 
     private static final String PREF_NAME = "SiTugasPref";
     private static final String IS_LOGIN = "IsLoggedIn";
-    public static final String KEY_USER_ID = "UserId"; // Akan menyimpan Email Encoded
+    public static final String KEY_USER_ID = "UserId";
 
     public SessionManager(Context context) {
         this.context = context;
@@ -18,7 +18,6 @@ public class SessionManager {
         editor = pref.edit();
     }
 
-    // Ubah parameter jadi String
     public void createLoginSession(String userId) {
         editor.putBoolean(IS_LOGIN, true);
         editor.putString(KEY_USER_ID, userId);
@@ -29,7 +28,6 @@ public class SessionManager {
         return pref.getBoolean(IS_LOGIN, false);
     }
 
-    // Ubah return jadi String
     public String getUserId() {
         return pref.getString(KEY_USER_ID, null);
     }

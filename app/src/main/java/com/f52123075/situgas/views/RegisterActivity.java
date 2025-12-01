@@ -19,7 +19,6 @@ public class RegisterActivity extends AppCompatActivity {
     private TextView tvLogin;
     private ProgressBar progressBar;
 
-    // Tambahkan Controller
     private AuthController authController;
 
     @Override
@@ -27,7 +26,6 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        // Inisialisasi AuthController
         authController = new AuthController(this);
 
         initViews();
@@ -55,7 +53,7 @@ public class RegisterActivity extends AppCompatActivity {
         tvLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish(); // Kembali ke LoginActivity
+                finish();
             }
         });
     }
@@ -66,7 +64,6 @@ public class RegisterActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
-        // Validasi dasar tetap dilakukan di UI agar responsif
         if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
             Toast.makeText(this, "Data tidak boleh kosong!", Toast.LENGTH_SHORT).show();
             return;
@@ -74,14 +71,12 @@ public class RegisterActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        // PANGGIL AUTHCONTROLLER
-        // Logic simpan ke Firebase sudah ada di dalam controller ini.
         authController.register(username, email, password, confirmPassword, new AuthController.AuthCallback() {
             @Override
             public void onSuccess(User user) {
                 setLoading(false);
                 Toast.makeText(RegisterActivity.this, "Register sukses! Silakan Login.", Toast.LENGTH_SHORT).show();
-                finish(); // Tutup RegisterActivity agar kembali ke LoginActivity
+                finish();
             }
 
             @Override
@@ -101,6 +96,5 @@ public class RegisterActivity extends AppCompatActivity {
         etConfirmPassword.setEnabled(!isLoading);
     }
 
-    // CATATAN:
-    // Inner class User dihapus karena kita sudah punya file models/User.java
+
 }

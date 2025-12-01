@@ -46,8 +46,6 @@ public class NotificationHelper {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             Date deadlineDate = sdf.parse(task.getDeadline());
 
-            // PERBAIKAN 1: Ubah String ID menjadi Integer menggunakan hashCode()
-            // Kita butuh integer karena AlarmManager hanya menerima int sebagai request code
             int uniqueId = task.getId().hashCode();
 
             if (deadlineDate != null) {
@@ -57,7 +55,6 @@ public class NotificationHelper {
                 calendar.set(Calendar.MINUTE, 0);
                 calendar.set(Calendar.SECOND, 0);
 
-                // Notifikasi 1 hari sebelum deadline
                 Calendar notifTime = (Calendar) calendar.clone();
                 notifTime.add(Calendar.DAY_OF_YEAR, -1);
 
@@ -65,8 +62,6 @@ public class NotificationHelper {
                     setAlarm(uniqueId, task.getTitle(), notifTime.getTimeInMillis());
                 }
 
-                // Notifikasi pada hari deadline
-                // Gunakan offset (misal + 100000) agar ID alarm tidak bentrok dengan alarm H-1
                 if (calendar.getTimeInMillis() > System.currentTimeMillis()) {
                     setAlarm(uniqueId + 100000, task.getTitle(), calendar.getTimeInMillis());
                 }
@@ -81,7 +76,6 @@ public class NotificationHelper {
         intent.putExtra("taskTitle", taskTitle);
         intent.putExtra("notificationId", requestCode);
 
-        // Flag Immutable wajib untuk Android 12+
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context, requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -99,27 +93,23 @@ public class NotificationHelper {
                             AlarmManager.RTC_WAKEUP, timeInMillis, pendingIntent);
                 }
             } catch (SecurityException e) {
-                // Di Android 12+, perlu izin SCHEDULE_EXACT_ALARM di Manifest
+
                 e.printStackTrace();
             }
         }
     }
 
-    // PERBAIKAN 2: Parameter berubah dari int taskId menjadi String taskId
     public void cancelTaskNotification(String taskId) {
         if (taskId == null) return;
 
         Intent intent = new Intent(context, NotificationReceiver.class);
 
-        // Konversi String ID ke Integer ID yang sama seperti saat schedule
         int uniqueId = taskId.hashCode();
 
-        // Cancel notifikasi 1 hari sebelum
         PendingIntent pendingIntent1 = PendingIntent.getBroadcast(
                 context, uniqueId, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        // Cancel notifikasi hari deadline
         PendingIntent pendingIntent2 = PendingIntent.getBroadcast(
                 context, uniqueId + 100000, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -133,7 +123,6 @@ public class NotificationHelper {
         }
     }
 
-    // BroadcastReceiver untuk menampilkan notifikasi
     public static class NotificationReceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -143,8 +132,6 @@ public class NotificationHelper {
             NotificationManager notificationManager = (NotificationManager)
                     context.getSystemService(Context.NOTIFICATION_SERVICE);
 
-            // Pastikan icon R.drawable.ic_notification ada, atau ganti dengan icon bawaan android
-            // Contoh: android.R.drawable.ic_dialog_info
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle("Pengingat Tugas")

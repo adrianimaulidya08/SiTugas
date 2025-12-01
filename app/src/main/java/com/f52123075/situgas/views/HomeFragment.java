@@ -29,7 +29,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     private TaskController taskController;
     private List<Task> taskList;
     private View emptyView;
-    private View loadingView; // Optional: Jika ada ProgressBar di layout
+    private View loadingView;
 
     @Nullable
     @Override
@@ -43,8 +43,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         setupRecyclerView();
         setupListeners();
 
-        // Panggil ini sekali saja.
-        // Karena pakai addValueEventListener, dia akan update otomatis jika ada perubahan data.
+
         loadTasks();
 
         return view;
@@ -54,12 +53,12 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         recyclerView = view.findViewById(R.id.recyclerViewTasks);
         fabAdd = view.findViewById(R.id.fabAddTask);
         emptyView = view.findViewById(R.id.emptyView);
-        // loadingView = view.findViewById(R.id.progressBar); // Aktifkan jika ada di XML
+
     }
 
     private void setupRecyclerView() {
         taskList = new ArrayList<>();
-        // Pastikan TaskAdapter kamu sudah support List<Task> dengan ID String
+
         taskAdapter = new TaskAdapter(taskList, this);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(taskAdapter);
@@ -73,21 +72,20 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     }
 
     private void loadTasks() {
-        // Tampilkan loading jika ada
+
         if (loadingView != null) loadingView.setVisibility(View.VISIBLE);
 
-        // Panggil Controller dengan Callback
         taskController.getAllTasks(new TaskController.TaskDataStatus() {
             @Override
             public void onDataLoaded(List<Task> tasks) {
-                // Sembunyikan loading
+
                 if (loadingView != null) loadingView.setVisibility(View.GONE);
 
                 taskList.clear();
                 taskList.addAll(tasks);
                 taskAdapter.notifyDataSetChanged();
 
-                // Cek apakah list kosong untuk menampilkan Empty State
+
                 if (taskList.isEmpty()) {
                     emptyView.setVisibility(View.VISIBLE);
                     recyclerView.setVisibility(View.GONE);
@@ -98,11 +96,11 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
             }
 
             @Override
-            public void onDataInserted() { } // Tidak dipakai di sini
+            public void onDataInserted() { }
             @Override
-            public void onDataUpdated() { } // Tidak dipakai di sini
+            public void onDataUpdated() { }
             @Override
-            public void onDataDeleted() { } // Tidak dipakai di sini
+            public void onDataDeleted() { }
 
             @Override
             public void onError(String message) {
@@ -114,9 +112,9 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
 
     @Override
     public void onTaskClick(Task task) {
-        // Buka detail/edit task
+
         Intent intent = new Intent(requireContext(), AddTaskActivity.class);
-        // task.getId() sekarang mengembalikan String (Key Firebase)
+
         intent.putExtra("TASK_ID", task.getId());
         intent.putExtra("MODE", "EDIT");
         startActivity(intent);
@@ -134,13 +132,13 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         builder.setTitle(task.getTitle())
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 0: // Edit
+                        case 0:
                             onTaskClick(task);
                             break;
-                        case 1: // Ubah Status
+                        case 1:
                             showStatusDialog(task);
                             break;
-                        case 2: // Hapus
+                        case 2:
                             showDeleteConfirmation(task);
                             break;
                     }
@@ -155,12 +153,12 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Ubah Status")
                 .setSingleChoiceItems(statuses, currentStatus, (dialog, which) -> {
-                    // Panggil update status dengan callback
+
                     taskController.updateTaskStatus(task.getId(), which, new TaskController.TaskDataStatus() {
                         @Override
                         public void onDataUpdated() {
                             Toast.makeText(requireContext(), "Status diperbarui", Toast.LENGTH_SHORT).show();
-                            // Tidak perlu loadTasks() karena listener realtime akan otomatis update UI
+
                         }
 
                         @Override
@@ -187,12 +185,12 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
                 .setMessage("Apakah Anda yakin ingin menghapus tugas \"" + task.getTitle() + "\"?")
                 .setPositiveButton("Hapus", (dialog, which) -> {
 
-                    // Panggil delete dengan callback
+
                     taskController.deleteTask(task.getId(), new TaskController.TaskDataStatus() {
                         @Override
                         public void onDataDeleted() {
                             Toast.makeText(requireContext(), "Tugas dihapus", Toast.LENGTH_SHORT).show();
-                            // UI otomatis update karena realtime listener
+
                         }
 
                         @Override
@@ -210,7 +208,4 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
                 .setNegativeButton("Batal", null)
                 .show();
     }
-
-    // NOTE: onResume dihapus atau dikosongkan karena loadTasks()
-    // sudah menggunakan listener yang selalu aktif.
 }

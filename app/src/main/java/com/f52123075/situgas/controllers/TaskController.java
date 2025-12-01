@@ -22,11 +22,6 @@ public class TaskController {
     private String currentUserId;
     private Context context;
 
-    // ==================================================================
-    // INTERFACE CALLBACK
-    // Karena Firebase butuh waktu loading, kita pakai ini untuk memberi tahu
-    // View (HomeFragment/Activity) saat data sudah siap atau selesai diproses.
-    // ==================================================================
     public interface TaskDataStatus {
         void onDataLoaded(List<Task> tasks);
         void onDataInserted();
@@ -40,7 +35,6 @@ public class TaskController {
         this.sessionManager = new SessionManager(context);
         this.notificationHelper = new NotificationHelper(context);
 
-        // Ambil User ID (Encoded Email) dari Session
         this.currentUserId = sessionManager.getUserId();
 
         // Setup Referensi Database: tasks -> user_id
@@ -51,16 +45,12 @@ public class TaskController {
         }
     }
 
-    // ==================================================================
-    // READ (AMBIL SEMUA DATA)
-    // ==================================================================
     public void getAllTasks(final TaskDataStatus callback) {
         if (currentUserId == null) {
             callback.onError("User tidak terautentikasi (Session Null)");
             return;
         }
 
-        // addValueEventListener akan terus mendengarkan perubahan (Realtime)
         dbRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -69,12 +59,12 @@ public class TaskController {
                 for (DataSnapshot keyNode : snapshot.getChildren()) {
                     Task task = keyNode.getValue(Task.class);
                     if (task != null) {
-                        // Set ID dari Key Firebase (String)
+
                         task.setId(keyNode.getKey());
                         taskList.add(task);
                     }
                 }
-                // Kirim list data ke HomeFragment
+
                 callback.onDataLoaded(taskList);
             }
 
@@ -85,34 +75,27 @@ public class TaskController {
         });
     }
 
-    // ==================================================================
-    // CREATE (TAMBAH DATA)
-    // ==================================================================
     public void createTask(String title, String description, String deadline, int status, final TaskDataStatus callback) {
         if (currentUserId == null) {
             callback.onError("User tidak terautentikasi");
             return;
         }
 
-        // Validasi Input Sederhana
         if (title.isEmpty() || deadline.isEmpty()) {
             callback.onError("Judul dan Deadline tidak boleh kosong");
             return;
         }
 
-        // Generate Key Unik dari Firebase
         String key = dbRef.push().getKey();
 
-        // Buat Object Task (ID user & ID task tipe String)
         Task newTask = new Task(title, description, deadline, status, currentUserId);
-        newTask.setId(key); // Set ID task
+        newTask.setId(key);
 
         // Simpan ke Firebase
         if (key != null) {
             dbRef.child(key).setValue(newTask)
                     .addOnSuccessListener(aVoid -> {
-                        // Optional: Set Notifikasi Lokal (Perlu penyesuaian di NotificationHelper karena ID sekarang String)
-                        // notificationHelper.scheduleTaskNotification(newTask);
+
 
                         callback.onDataInserted();
                     })
@@ -122,9 +105,6 @@ public class TaskController {
         }
     }
 
-    // ==================================================================
-    // UPDATE (UBAH DATA)
-    // ==================================================================
     public void updateTask(String taskId, String title, String description, String deadline, int status, final TaskDataStatus callback) {
         if (taskId == null) {
             callback.onError("ID Tugas tidak valid");
@@ -136,15 +116,12 @@ public class TaskController {
 
         dbRef.child(taskId).setValue(updatedTask)
                 .addOnSuccessListener(aVoid -> {
-                    // notificationHelper.scheduleTaskNotification(updatedTask); // Optional update notif
+
                     callback.onDataUpdated();
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
-    // ==================================================================
-    // UPDATE STATUS SAJA (Untuk Checkbox/Dialog)
-    // ==================================================================
     public void updateTaskStatus(String taskId, int status, final TaskDataStatus callback) {
         if (taskId == null) return;
 
@@ -153,15 +130,12 @@ public class TaskController {
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
-    // ==================================================================
-    // DELETE (HAPUS DATA)
-    // ==================================================================
     public void deleteTask(String taskId, final TaskDataStatus callback) {
         if (taskId == null) return;
 
         dbRef.child(taskId).removeValue()
                 .addOnSuccessListener(aVoid -> {
-                    // notificationHelper.cancelTaskNotification(taskId); // Hapus notif jika ada
+
                     callback.onDataDeleted();
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));

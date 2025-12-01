@@ -15,7 +15,6 @@ public class LoginActivity extends AppCompatActivity {
     private TextView tvRegister;
     private ProgressBar progressBar;
 
-    // Gunakan Controller
     private AuthController authController;
 
     @Override
@@ -23,13 +22,11 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Inisialisasi Controller
         authController = new AuthController(this);
 
         initViews();
         setupListeners();
 
-        // Cek jika user sudah login sebelumnya (Session masih aktif)
         if (authController.isLoggedIn()) {
             navigateToMain();
         }
@@ -63,8 +60,6 @@ public class LoginActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        // PANGGIL CONTROLLER UNTUK LOGIN
-        // AuthController akan otomatis menyimpan session jika sukses
         authController.login(email, password, new AuthController.AuthCallback() {
             @Override
             public void onSuccess(User user) {
@@ -90,7 +85,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private void navigateToMain() {
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-        // Clear task agar user tidak bisa kembali ke login dengan tombol back
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();

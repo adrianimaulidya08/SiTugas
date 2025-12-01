@@ -1,7 +1,7 @@
 package com.f52123075.situgas.models;
 
 public class User {
-    // UBAH DARI int MENJADI String
+
     private String id;
 
     private String username;
@@ -9,7 +9,6 @@ public class User {
     private String password;
     private String photoPath;
 
-    // Constructor Kosong (Wajib untuk Firebase)
     public User() {}
 
     public User(String username, String email, String password) {
@@ -18,14 +17,10 @@ public class User {
         this.password = password;
     }
 
-    // Getters and Setters
-
-    // UBAH return type jadi String
     public String getId() {
         return id;
     }
 
-    // UBAH parameter jadi String
     public void setId(String id) {
         this.id = id;
     }
