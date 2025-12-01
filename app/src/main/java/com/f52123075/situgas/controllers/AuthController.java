@@ -116,7 +116,7 @@ public class AuthController {
         return sessionManager.isLoggedIn();
     }
 
-    // Mengambil String ID (Encoded Email)
+
     public String getCurrentUserId() {
         return sessionManager.getUserId();
     }
